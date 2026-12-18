@@ -7,11 +7,27 @@ self.onmessage=async ({data:{en,event}})=>{
   },{context_window_size:1024})
   postMessage({ready:true})
   const response=await engine.chat.completions.create({
-   messages:[{role:'user',content:(en?'Explain this log in two short English sentences. Why was there only one execution? Use only the supplied facts. ':'Explique este registro em duas frases curtas em português. Por que houve apenas uma execução? Use apenas os fatos fornecidos. ')+event}],
-   temperature:0.1,max_tokens:112
+   messages:[{role:'user',content:'Extract the status field from this record. Return only the status in uppercase. Record: '+event}],
+   temperature:0,max_tokens:10
   })
   const result=response.choices[0].message.content.trim()
-  if(!result)throw Error()
-  postMessage({result})
+  const duplicate=event.includes('again')
+  const expected=duplicate?'DUPLICATE':'NEW'
+  if(!new RegExp('^'+expected+'\\b', 'i').test(result)){
+   postMessage({result:en?'Simulation only. The model output could not be verified.':'Apenas simulação. Não foi possível validar a extração da IA.'})
+   return
+  }
+  const explanation=duplicate?
+   (en?'Duplicate. The submissions share an ID. The first ran once and later attempts were skipped.':'Duplicata. O identificador já havia sido processado no primeiro envio. A automação ignorou a repetição para evitar uma segunda execução.'):
+   (en?'First submission. The ID was new, so the request ran once. Send it again to test duplicate detection.':'Primeiro envio. Como o identificador era novo, a automação executou o pedido uma vez. Reenvie para testar o controle de duplicidades.')
+  postMessage({result:(en?'Status extracted by local AI · Verified explanation\n':'Estado extraído pela IA local · Explicação revisada\n')+explanation})
  }catch{postMessage({failed:true})}
 }
+
+
+
+
+
+
+
+

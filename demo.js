@@ -58,12 +58,17 @@ if(infer){
      clearTimeout(timer)
      busy=false
      infer.textContent=en?'Explain again':'Explicar novamente'
-     answer.textContent=(en?'Local AI · Check against the simulation\n':'IA local · Confira com a simulação\n')+data.result
+     answer.textContent=data.result
      sync()
     }else answer.textContent=data.ready?(en?'Writing…':'Gerando resposta…'):(en?'Loading model… ':'Carregando modelo… ')+data.progress+'%'
    }
-   worker.postMessage({en,event:en?'Same request ID, submissions: '+attempts+'. First request processed. Duplicates skipped: '+(attempts-1):'Mesmo identificador, envios: '+attempts+'. Primeiro pedido processado. Duplicatas ignoradas: '+(attempts-1)})
+   worker.postMessage({en,event:attempts>1?'id=42; received again; status=DUPLICATE':'id=42; first occurrence; status=NEW'})
   }catch{fail()}
  }
  cancel()
 }
+
+
+
+
+
